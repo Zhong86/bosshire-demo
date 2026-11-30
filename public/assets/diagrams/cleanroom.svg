@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-labelledby="sx-t">
+<style>
+.box { fill: #fff; stroke: #c9c9c9; stroke-width: 1.5; }
+.plant { fill: #e3f4ea; stroke: #03933E; }
+.load { fill: #ececf8; stroke: #2F3192; }
+.unit-s { fill: #03933E; }
+.unit-s.standby { fill: #fff; stroke: #03933E; stroke-width: 2; stroke-dasharray: 4 3; }
+.pipe { fill: none; stroke-width: 6; stroke-linecap: round; }
+.pipe-v { stroke-width: 4; }
+.sup { stroke: #1e88e5; }
+.ret { stroke: #e5533d; }
+.flow { stroke-dasharray: 10 8; animation: flow 1.2s linear infinite; }
+.air { fill: none; stroke: #2F3192; stroke-width: 3; }
+.arrowhead { fill: #2F3192; }
+.pump { fill: #fff; stroke: #e5533d; stroke-width: 3; }
+.pump-arrow { fill: #e5533d; }
+.bracket { fill: none; stroke: #6c757d; stroke-width: 1.5; }
+.z0 { fill: #fafafa; } .z1 { fill: #ececf8; } .z2 { fill: #d9daf2; stroke: #2F3192; }
+.hepa { fill: #2F3192; stroke: none; }
+.panel { fill: #dfe7ef; stroke: #9fb3c8; } .panel-in { fill: #f4f8fc; stroke: #9fb3c8; }
+.lbl { font: 500 13px Inter, Arial, sans-serif; fill: #060315; }
+.lbl.strong { font: 700 14px Roboto, Arial, sans-serif; }
+.lbl.small { font-size: 11px; fill: #6c757d; }
+.sup-t { fill: #1e88e5; font-weight: 600; } .ret-t { fill: #e5533d; font-weight: 600; }
+@keyframes flow { to { stroke-dashoffset: -36; } }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+</style>
+<rect width="640" height="220" fill="#f8f9fa"/>
+<title id="sx-t">Generic cleanroom pressure cascade: the cleanest room is held at the highest pressure so air flows outward to lower grades</title>
+<rect class="box zone z0" x="20" y="40" width="600" height="150"/><text class="lbl strong" x="70" y="65">Corridor  0</text>
+<rect class="box zone z1" x="150" y="80" width="440" height="95"/><text class="lbl strong" x="170" y="104">Grade C  +</text>
+<rect class="box zone z2" x="330" y="100" width="240" height="60"/><text class="lbl strong" x="450" y="135" text-anchor="middle">Grade B  + +</text>
+<path class="air flow" d="M330 130 H265"/><path class="arrowhead" d="M269 124 l-10 6 10 6z"/>
+<path class="air flow" d="M150 130 H85"/><path class="arrowhead" d="M89 124 l-10 6 10 6z"/>
+<rect class="box hepa" x="420" y="88" width="60" height="10"/><text class="lbl small" x="490" y="96">HEPA supply</text>
+<text class="lbl small" x="20" y="210">Higher grade, higher pressure: air flows from clean to less clean.</text>
+</svg>
