@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { SECTOR_SYSTEMS, SECTORS, SERVICES } from "@/lib/site";
+import SampleNote from "@/components/SampleNote";
+import { PROCESS, SERVICE_CONTENT } from "@/lib/content";
+import { SERVICES } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -24,28 +25,37 @@ export default function ServicesPage() {
               ducting factory.
             </p>
           </div>
-          <ul className="svc-jump">
-            {SERVICES.map((s) => <li key={s.slug}><a href={`#${s.slug}`}>{s.name}</a></li>)}
-          </ul>
+          <ol className="process">
+            {PROCESS.map((p) => (
+              <li key={p.step}>
+                <strong>{p.step}</strong>
+                <span>{p.text}</span>
+              </li>
+            ))}
+          </ol>
           {SERVICES.map((s, i) => {
-            const usedIn = SECTORS.filter((sec) => SECTOR_SYSTEMS[sec.slug]?.includes(s.slug));
+            const content = SERVICE_CONTENT[s.slug];
             return (
               <section key={s.slug} className="svc" id={s.slug}>
                 <div className="svc-num">{String(i + 1).padStart(2, "0")}</div>
                 <div className="svc-body">
                   <h2>{s.name}</h2>
-                  <p className="lede">{s.description}</p>
+                  <p className="lede svc-intro">{content?.intro ?? s.description}</p>
                   <div className="svc-cols">
                     <div>
                       <h3 className="svc-sub">What it covers</h3>
                       <ul className="check-list">{s.scope.map((x) => <li key={x}>{x}</li>)}</ul>
                     </div>
-                    {usedIn.length > 0 && (
+                    {content && (
                       <div>
-                        <h3 className="svc-sub">Used in</h3>
-                        <ul className="f-tags svc-used">
-                          {usedIn.map((sec) => <li key={sec.slug}><Link href={`/sectors/${sec.slug}/`}>{sec.name}</Link></li>)}
-                        </ul>
+                        <h3 className="svc-sub">What we confirm with you</h3>
+                        <ul className="svc-list">{content.parameters.map((x) => <li key={x}>{x}</li>)}</ul>
+                      </div>
+                    )}
+                    {content && (
+                      <div>
+                        <h3 className="svc-sub">What you receive</h3>
+                        <ul className="svc-list">{content.deliverables.map((x) => <li key={x}>{x}</li>)}</ul>
                       </div>
                     )}
                   </div>

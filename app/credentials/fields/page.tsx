@@ -24,9 +24,12 @@ const EXAMPLES: Field[] = [
   },
   { label: "bar (unknown)", text: "Same key with length null.", bar: { length: null, end: "Completed 2024" } },
   {
-    label: "checks",
-    text: 'What is published: "yes", "no" or any short status.',
-    checks: [["Site photos", "yes"], ["Client name", "no"], ["Test report", "On request"]],
+    label: "info",
+    text: "A label / value table, used by Media & Confidentiality. Rows without a value are not shown.",
+    info: [
+      { label: "Client", value: "Example Client (Indonesia)" },
+      { label: "Sign-off document", value: "Handover sign-off · copy on request" },
+    ],
   },
   { label: "tags", text: "Short labels.", tags: ["AHU", "HEPA", "BMS"] },
   {
@@ -42,14 +45,13 @@ export default function FieldReference() {
       <PageHeader
         title="Passport field reference"
         label="Internal reference"
-        crumbs={[["Home", "/"], ["Project Passports", "/projects/"], ["Field reference", "/projects/fields/"]]}
+        crumbs={[["Home", "/"], ["Credentials", "/credentials/"], ["Field reference", "/credentials/fields/"]]}
       />
       <section className="section">
         <div className="container">
           <div className="note" style={{ marginBottom: 32 }}>
             <p>
-              Every passport field uses this one layout. Add any of these keys to a field in <code>lib/passports.ts</code> and
-              the matching visual appears. This page is not linked from the site and is set to noindex.
+              Every passport field uses this one layout. Each one is filled from columns in the passport sheet (see SHEET-SETUP.md). This page is not linked from the site and is set to noindex.
             </p>
           </div>
           <div className="pp-sheet">

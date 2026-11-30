@@ -10,6 +10,8 @@ export const EMAIL_PIK = "ptgreencold.id@gmail.com"; // Office 2 PIK
 // green-cold.co.id (or copied into /public/img) this can become "/img".
 export const IMG = "https://www.green-cold.co.id/img";
 export const UPDATED = "2026-11-30";
+// Shows the "Demo" flag in the navbar. Set to false when the site goes live with real content.
+export const SITE_IS_DEMO = true;
 
 export type Sector = { slug: string; name: string; description: string };
 export type Service = { slug: string; name: string; description: string; scope: string[] };
@@ -22,7 +24,7 @@ export const SECTORS: Sector[] = [
   },
   {
     "slug": "pharmaceutical-manufacturing",
-    "name": "Pharmaceutical Manufacturing",
+    "name": "Pharma Manufacturing",
     "description": "GMP cleanrooms, HVAC with pressure cascades, validation support."
   },
   {
@@ -32,7 +34,7 @@ export const SECTORS: Sector[] = [
   },
   {
     "slug": "industrial-electronics",
-    "name": "Electronics & Industrial",
+    "name": "Electronics",
     "description": "Whole-factory MEP for electronics, optical fibre and assembly plants."
   }
 ];
@@ -95,7 +97,7 @@ export const SERVICES: Service[] = [
   },
   {
     "slug": "panels-ducting-manufacturing",
-    "name": "Panels & Ducting (own factory)",
+    "name": "Panels & Ducting",
     "description": "Sandwich panels and ducting made in Karawang (TKDN certified).",
     "scope": [
       "Sandwich panels: EPS, rock wool, glass wool, PU",
@@ -137,17 +139,10 @@ export const SECTOR_ICONS: Record<string, string> = {
   "data-centres": "fa-server",
   "pharmaceutical-manufacturing": "fa-flask",
   "food-manufacturing": "fa-snowflake",
-  "industrial-electronics": "fa-industry",
-  "healthcare": "fa-hospital"
+  "industrial-electronics": "fa-industry"
 };
 
-// Passport filter chips: healthcare is passport-only (no sector page yet).
-export const FILTERS: [string, string][] = [
-  ["all", "All sectors"],
-  ...SECTORS.map((s): [string, string] => [s.slug, s.name]),
-  ["healthcare", "Healthcare"],
-];
-export const SECTOR_NAME: Record<string, string> = Object.fromEntries(FILTERS);
+export const sectorIcon = (slug: string) => SECTOR_ICONS[slug] ?? "fa-industry";
 
 export const DISCLOSURE: Record<string, { cls: string; label: string }> = {
   L2: { cls: "tag-l2", label: "L2 · Named" },

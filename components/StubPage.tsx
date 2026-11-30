@@ -26,7 +26,6 @@ export default function StubPage({
             <p className="lede">{lede}</p>
           </div>
           <div className="note" style={{ marginBottom: 40 }}><p>Full page content is in preparation.</p></div>
-          <p><Link className="btn btn-green" href="/projects/">Browse Project Passports <i className="fa fa-arrow-right" /></Link></p>
         </div>
       </section>
     </>

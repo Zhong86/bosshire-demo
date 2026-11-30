@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Passport } from "@/lib/passports";
-import { DISCLOSURE, FILTERS, SECTOR_ICONS, SECTOR_NAME } from "@/lib/site";
+import { DISCLOSURE, sectorIcon } from "@/lib/site";
 import { keyFact } from "./PassportField";
 
 /** Search box + sector chips + passport cards. The filtered view is kept in the URL so it can be shared. */
-export default function PassportFinder({ passports }: { passports: Passport[] }) {
+export default function PassportFinder({ passports, filters }: { passports: Passport[]; filters: [string, string][] }) {
   const [sector, setSector] = useState("all");
   const [query, setQuery] = useState("");
 
@@ -31,7 +31,7 @@ export default function PassportFinder({ passports }: { passports: Passport[] })
     return passports.filter((p) => {
       if (sector !== "all" && p.sector !== sector) return false;
       if (!term) return true;
-      const text = [p.id, `#${p.id}`, p.title, p.summary, SECTOR_NAME[p.sector], p.keywords, ...p.fields.map((f) => f.text)]
+      const text = [p.id, `#${p.id}`, p.title, p.summary, p.sectorName, p.keywords, ...p.fields.map((f) => f.text ?? ""), ...p.fields.flatMap((f) => f.info?.map((i) => i.value ?? "") ?? [])]
         .join(" ")
         .toLowerCase();
       return text.includes(term);
@@ -53,7 +53,7 @@ export default function PassportFinder({ passports }: { passports: Passport[] })
           />
         </label>
         <div className="chips" role="group" aria-label="Filter by sector">
-          {FILTERS.map(([slug, name]) => (
+          {filters.map(([slug, name]) => (
             <button key={slug} className="chip" type="button" aria-pressed={sector === slug} onClick={() => setSector(slug)}>
               {name}
             </button>
@@ -63,10 +63,10 @@ export default function PassportFinder({ passports }: { passports: Passport[] })
       <p className="result-count" aria-live="polite">{shown.length} of {passports.length} passports</p>
       <div className="passport-grid">
         {shown.map((p) => (
-          <Link key={p.id} className="passport-card" href={`/projects/${p.id.toLowerCase()}/`}>
+          <Link key={p.id} className="passport-card" href={`/credentials/${p.id.toLowerCase()}/`}>
             <div className="card-top">
               <span className="pid">Entry #{p.id}</span>
-              <span className="tag"><i className={`fa ${SECTOR_ICONS[p.sector]}`} /> {SECTOR_NAME[p.sector]}</span>
+              <span className="tag"><i className={`fa ${sectorIcon(p.sector)}`} /> {p.sectorName}</span>
             </div>
             <h3>{p.title}</h3>
             <ul className="mini">
@@ -75,7 +75,6 @@ export default function PassportFinder({ passports }: { passports: Passport[] })
               ))}
             </ul>
             <div className="card-foot">
-              <DisclosureTags passport={p} />
               <span className="card-more">View <i className="fa fa-arrow-right" /></span>
             </div>
           </Link>

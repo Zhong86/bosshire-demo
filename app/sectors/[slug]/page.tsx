@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
-import { PASSPORTS } from "@/lib/passports";
+import SampleNote from "@/components/SampleNote";
+import { SECTOR_CONTENT } from "@/lib/content";
+import { getPassports } from "@/lib/passports";
 import { SECTOR_SYSTEMS, SECTORS, SERVICES } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,7 +31,8 @@ export default async function SectorPage({ params }: Props) {
   const systems = (SECTOR_SYSTEMS[sector.slug] ?? [])
     .map((slug) => SERVICES.find((s) => s.slug === slug))
     .filter((s) => s !== undefined);
-  const passports = PASSPORTS.filter((p) => p.sector === sector.slug);
+  const passports = (await getPassports()).filter((p) => p.sector === sector.slug);
+  const content = SECTOR_CONTENT[sector.slug];
 
   return (
     <>
@@ -39,9 +42,39 @@ export default async function SectorPage({ params }: Props) {
           <div className="section-head">
             <h6 className="eyebrow">Sector</h6>
             <h2>{sector.name}</h2>
-            <p className="lede">{sector.description}</p>
+            <p className="lede">{content?.intro ?? sector.description}</p>
           </div>
-          <div className="note" style={{ marginBottom: 40 }}><p>Full page content is in preparation.</p></div>
+
+          {content && (
+            <>
+              <div className="section-head">
+                <h6 className="eyebrow">What Matters</h6>
+                <h2>What buyers in this sector need</h2>
+              </div>
+              <ol className="needs-grid">
+                {content.needs.map((n) => (
+                  <li key={n.title}>
+                    <h3>{n.title}</h3>
+                    <p>{n.text}</p>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="section-head">
+                <h6 className="eyebrow">Typical Targets</h6>
+                <h2>Design targets in this sector</h2>
+                <p className="lede">General industry reference values; each project confirms its own.</p>
+              </div>
+              <div className="f-figures" style={{ marginBottom: 56 }}>
+                {content.targets.map((t) => (
+                  <div key={t.label} className="f-figure">
+                    <span className="f-value">{t.value}</span>
+                    <span className="f-label">{t.label}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
           <div className="section-head">
             <h6 className="eyebrow">Systems</h6>
@@ -63,18 +96,28 @@ export default async function SectorPage({ params }: Props) {
           </div>
           <div className="tile-grid">
             {passports.map((p) => (
-              <Link key={p.id} className="tile" href={`/projects/${p.id.toLowerCase()}/`}>
+              <Link key={p.id} className="tile" href={`/credentials/${p.id.toLowerCase()}/`}>
                 <span className="pid">Entry #{p.id}</span>
                 <h3>{p.title}</h3>
                 <p>{p.summary}</p>
               </Link>
             ))}
           </div>
-          <p style={{ marginTop: 24 }}>
-            <Link className="btn btn-green" href={`/projects/?sector=${sector.slug}`}>
-              Open in the passport library <i className="fa fa-arrow-right" />
-            </Link>
-          </p>
+
+          {content && (
+            <div className="faq">
+              <div className="section-head">
+                <h6 className="eyebrow">Questions</h6>
+                <h2>Common questions</h2>
+              </div>
+              {content.faq.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </>

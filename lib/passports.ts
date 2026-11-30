@@ -1,494 +1,186 @@
-// Project Passport records. Edit this file and redeploy.
+// Project Passports come from a Google Sheet, one row per passport (see SHEET-SETUP.md).
 //
-// A passport is a list of fields. Every field has a label and a one-sentence text; add any of
-// these optional keys and the matching visual appears (see components/PassportField.tsx):
+// PASSPORTS_CSV_URL (Vercel environment variable) = the published CSV link of the sheet's
+// "Website" tab. Without it, the site reads data/passports.csv, which has the same columns and
+// doubles as the template for the sheet.
 //
-//   figures: [{ value: "~1,800", unit: "TR", label: "Chilled-water plant" }]   big numbers
-//   bar:     { length: 16, unit: "weeks", start: "Start", end: "Finish" }     duration bar
-//   checks:  [["Site photos", "no"], ["Schematic", "yes"]]                      what is published
-//   tags:    ["Chilled water", "N+1"]                                           short labels
-//   image:   { src: "/assets/diagrams/chw.svg", caption: "..." }               any picture
-//
-// Copy a passport or a field and change the text. Use null for unknown numbers ("TBC").
-// sample: true marks example/template entries: noindex and left out of the sitemap.
+// Each row becomes the same four fields (Sector, System Capacity, Schedule, Media &
+// Confidentiality). Blank cells show as "to be confirmed". A row is skipped unless it has an ID
+// and title, is marked Approved, belongs to one of the four sectors, and its Status is
+// Completed: passports are only published for finished projects.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { parseCsv } from "./csv";
+import { SECTORS } from "./site";
 
 export type Figure = { value: string | null; unit?: string; label?: string };
 export type Bar = { length: number | null; unit?: string; start?: string; end?: string; note?: string };
 export type Field = {
   label: string;
-  text: string;
+  text?: string;
   figures?: Figure[];
   bar?: Bar;
-  checks?: [string, string][];
+  info?: InfoRow[];
+  photos?: string[];
   tags?: string[];
   image?: { src: string; caption?: string };
 };
+/** One line of a label / value table. Rows without a value are left out. */
+export type InfoRow = { label: string; value: string | null };
 export type Passport = {
   id: string;
   title: string;
   sector: string;
+  sectorName: string;
   summary: string;
   disclosure: "L0" | "L1" | "L2";
+  completed: string | null;
   sample: boolean;
   keywords: string;
   fields: Field[];
 };
 
-export const PASSPORTS: Passport[] = [
-  {
-    "id": "DC-04",
-    "title": "Colocation data centre chilled-water plant",
-    "sector": "data-centres",
-    "summary": "Chilled-water plant with N+1 redundancy and precision cooling control, commissioned in phases while the facility stayed live.",
-    "disclosure": "L0",
-    "sample": true,
-    "fields": [
-      {
-        "label": "Sector",
-        "text": "Data Centre (Commercial / Colocation Facility)",
-        "tags": [
-          "Data Centre",
-          "Commercial",
-          "Colocation"
-        ]
-      },
-      {
-        "label": "System Capacity",
-        "text": "~1,800 TR Chilled Water Plant with N+1 redundancy and precision cooling control",
-        "figures": [
-          {
-            "value": "~1,800",
-            "unit": "TR",
-            "label": "Chilled-water plant"
-          },
-          {
-            "value": "N+1",
-            "label": "Redundancy"
-          }
-        ],
-        "tags": [
-          "Precision cooling control"
-        ]
-      },
-      {
-        "label": "Schedule",
-        "text": "16 weeks from commissioning to handover; executed in phases to avoid disrupting active operations",
-        "bar": {
-          "length": 16,
-          "unit": "weeks",
-          "start": "Commissioning",
-          "end": "Handover",
-          "note": "Phased around live operations"
-        }
-      },
-      {
-        "label": "Media & Confidentiality",
-        "text": "Zero site photos or client name published; paired with a generic chilled-water loop schematic and redacted handover sign-off available upon consultant pre-qualification",
-        "checks": [
-          [
-            "Site photos",
-            "no"
-          ],
-          [
-            "Client name",
-            "no"
-          ],
-          [
-            "Generic schematic",
-            "yes"
-          ],
-          [
-            "Handover sign-off",
-            "Redacted, on pre-qualification"
-          ]
-        ],
-        "image": {
-          "src": "/assets/diagrams/chw.svg",
-          "caption": "Generic chilled-water loop. Shows the system type, not the site."
-        }
-      }
-    ],
-    "keywords": "data centre data center colocation chilled water chiller tr n+1 redundancy precision cooling crah"
-  },
-  {
-    "id": "HC-01",
-    "title": "Emergency negative-pressure isolation wards",
-    "sector": "healthcare",
-    "summary": "Modular negative-pressure isolation wards added to three designated Jakarta hospitals during the 2020 pandemic response.",
-    "disclosure": "L2",
-    "sample": false,
-    "fields": [
-      {
-        "label": "Sector",
-        "text": "Healthcare (three designated COVID-19 referral hospitals, Jakarta)",
-        "tags": [
-          "Healthcare",
-          "Hospital",
-          "Jakarta"
-        ]
-      },
-      {
-        "label": "System Capacity",
-        "text": "+82 negative-pressure isolation beds added across three hospitals",
-        "figures": [
-          {
-            "value": "+82",
-            "unit": "beds",
-            "label": "Isolation beds"
-          },
-          {
-            "value": "3",
-            "unit": "hospitals",
-            "label": "Sites"
-          }
-        ],
-        "tags": [
-          "Negative-pressure wards",
-          "Modular construction"
-        ]
-      },
-      {
-        "label": "Schedule",
-        "text": "Emergency programme completed April 2020; exact duration to be confirmed",
-        "bar": {
-          "length": null,
-          "end": "Completed April 2020"
-        }
-      },
-      {
-        "label": "Media & Confidentiality",
-        "text": "Public record (China News Service, 11 April 2020); hospital names not listed here; generic negative-pressure airflow diagram shown",
-        "checks": [
-          [
-            "News photos",
-            "yes"
-          ],
-          [
-            "Hospital names",
-            "no"
-          ],
-          [
-            "Generic schematic",
-            "yes"
-          ],
-          [
-            "Handover documents",
-            "To be confirmed"
-          ]
-        ],
-        "image": {
-          "src": "/assets/diagrams/negative.svg",
-          "caption": "Generic negative-pressure airflow. Shows the system type, not the hospital."
-        }
-      }
-    ],
-    "keywords": "hospital covid negative pressure isolation ward modular ventilation jakarta 2020"
-  },
-  {
-    "id": "MF-01",
-    "title": "Intelligent manufacturing centre, Phase I",
-    "sector": "industrial-electronics",
-    "summary": "Mechanical, electrical and decoration (fit-out) package for Phase I of a consumer-electronics manufacturing centre.",
-    "disclosure": "L2",
-    "sample": false,
-    "fields": [
-      {
-        "label": "Sector",
-        "text": "Electronics & Industrial (OPPO Indonesia, consumer-electronics manufacturing)",
-        "tags": [
-          "Electronics",
-          "Manufacturing"
-        ]
-      },
-      {
-        "label": "System Capacity",
-        "text": "Mechanical, electrical and decoration works; capacity to be confirmed",
-        "figures": [
-          {
-            "value": null,
-            "label": "Capacity"
-          }
-        ],
-        "tags": [
-          "Mechanical",
-          "Electrical",
-          "Decoration / fit-out"
-        ]
-      },
-      {
-        "label": "Schedule",
-        "text": "Schedule to be confirmed",
-        "bar": {
-          "length": null
-        }
-      },
-      {
-        "label": "Media & Confidentiality",
-        "text": "Client named because its Contract Performance Evaluation is already public on green-cold.co.id; no project photos or schematic yet",
-        "checks": [
-          [
-            "Site photos",
-            "no"
-          ],
-          [
-            "Client name",
-            "yes"
-          ],
-          [
-            "Contract Performance Evaluation",
-            "yes"
-          ]
-        ]
-      }
-    ],
-    "keywords": "oppo electronics smartphone factory mep mechanical electrical fit-out decoration phase i"
-  },
-  {
-    "id": "MF-02",
-    "title": "Optical fibre & cable production base",
-    "sector": "industrial-electronics",
-    "summary": "Works for the Indonesian production base of an optical fibre and cable manufacturer, recognised by a client letter of appreciation.",
-    "disclosure": "L2",
-    "sample": false,
-    "fields": [
-      {
-        "label": "Sector",
-        "text": "Electronics & Industrial (YOFC Optical Fiber and Cable Co., Ltd., Changxinsheng Indonesia)",
-        "tags": [
-          "Optical fibre",
-          "Manufacturing"
-        ]
-      },
-      {
-        "label": "System Capacity",
-        "text": "Scope and capacity to be confirmed",
-        "figures": [
-          {
-            "value": null,
-            "label": "Capacity"
-          }
-        ]
-      },
-      {
-        "label": "Schedule",
-        "text": "Schedule to be confirmed",
-        "bar": {
-          "length": null
-        }
-      },
-      {
-        "label": "Media & Confidentiality",
-        "text": "Client named because its Letter of Appreciation is already public on green-cold.co.id; no project photos or schematic yet",
-        "checks": [
-          [
-            "Site photos",
-            "no"
-          ],
-          [
-            "Client name",
-            "yes"
-          ],
-          [
-            "Letter of Appreciation",
-            "yes"
-          ]
-        ]
-      }
-    ],
-    "keywords": "yofc optical fibre fiber cable factory production base"
-  },
-  {
-    "id": "MF-03",
-    "title": "TF16 factory building: decoration general contracting",
-    "sector": "industrial-electronics",
-    "summary": "General contracting of building decoration (fit-out) works for an HVAC-equipment manufacturer's Indonesian factory.",
-    "disclosure": "L2",
-    "sample": false,
-    "fields": [
-      {
-        "label": "Sector",
-        "text": "Electronics & Industrial (Shenzhen McQuay Indonesia, HVAC-equipment factory)",
-        "tags": [
-          "HVAC equipment",
-          "Manufacturing"
-        ]
-      },
-      {
-        "label": "System Capacity",
-        "text": "Factory building decoration as general contractor; capacity to be confirmed",
-        "figures": [
-          {
-            "value": null,
-            "label": "Capacity"
-          }
-        ],
-        "tags": [
-          "Decoration / fit-out",
-          "General contracting"
-        ]
-      },
-      {
-        "label": "Schedule",
-        "text": "Schedule to be confirmed",
-        "bar": {
-          "length": null
-        }
-      },
-      {
-        "label": "Media & Confidentiality",
-        "text": "Client named because its Contract Performance Evaluation is already public on green-cold.co.id; no project photos or schematic yet",
-        "checks": [
-          [
-            "Site photos",
-            "no"
-          ],
-          [
-            "Client name",
-            "yes"
-          ],
-          [
-            "Contract Performance Evaluation",
-            "yes"
-          ]
-        ]
-      }
-    ],
-    "keywords": "mcquay hvac factory tf16 decoration general contracting fit-out"
-  },
-  {
-    "id": "PH-01",
-    "title": "Pharmaceutical cleanroom and HVAC",
-    "sector": "pharmaceutical-manufacturing",
-    "summary": "Template: cleanroom area, grade and pressure cascade for a pharmaceutical plant.",
-    "disclosure": "L0",
-    "sample": true,
-    "fields": [
-      {
-        "label": "Sector",
-        "text": "Pharmaceutical Manufacturing ([facility type])"
-      },
-      {
-        "label": "System Capacity",
-        "text": "[Cleanroom area m², GMP grade, air changes per hour]",
-        "figures": [
-          {
-            "value": null,
-            "label": "Cleanroom area (m²)"
-          },
-          {
-            "value": null,
-            "label": "GMP grade"
-          },
-          {
-            "value": null,
-            "label": "Air changes per hour"
-          }
-        ]
-      },
-      {
-        "label": "Schedule",
-        "text": "[N weeks from installation to handover]",
-        "bar": {
-          "length": null,
-          "start": "Installation",
-          "end": "Handover"
-        }
-      },
-      {
-        "label": "Media & Confidentiality",
-        "text": "[What is and is not published for this project]",
-        "checks": [
-          [
-            "Site photos",
-            "no"
-          ],
-          [
-            "Client name",
-            "no"
-          ],
-          [
-            "Generic schematic",
-            "yes"
-          ],
-          [
-            "Qualification documents",
-            "Redacted, on pre-qualification"
-          ]
-        ],
-        "image": {
-          "src": "/assets/diagrams/cleanroom.svg",
-          "caption": "Generic pressure cascade. Shows the system type, not the plant."
-        }
-      }
-    ],
-    "keywords": "pharmaceutical pharma cleanroom gmp hvac hepa pressure cascade validation"
-  },
-  {
-    "id": "FD-01",
-    "title": "Food plant cold storage",
-    "sector": "food-manufacturing",
-    "summary": "Template: room volume, design temperature and refrigeration capacity for a food plant.",
-    "disclosure": "L0",
-    "sample": true,
-    "fields": [
-      {
-        "label": "Sector",
-        "text": "Food Manufacturing ([facility type])"
-      },
-      {
-        "label": "System Capacity",
-        "text": "[Room volume m³, design temperature °C, refrigeration kW]",
-        "figures": [
-          {
-            "value": null,
-            "label": "Room volume (m³)"
-          },
-          {
-            "value": null,
-            "label": "Design temperature (°C)"
-          },
-          {
-            "value": null,
-            "label": "Refrigeration (kW)"
-          }
-        ]
-      },
-      {
-        "label": "Schedule",
-        "text": "[N weeks from installation to handover]",
-        "bar": {
-          "length": null,
-          "start": "Installation",
-          "end": "Handover"
-        }
-      },
-      {
-        "label": "Media & Confidentiality",
-        "text": "[What is and is not published for this project]",
-        "checks": [
-          [
-            "Site photos",
-            "no"
-          ],
-          [
-            "Client name",
-            "no"
-          ],
-          [
-            "Generic schematic",
-            "yes"
-          ],
-          [
-            "Handover sign-off",
-            "Redacted, on pre-qualification"
-          ]
-        ],
-        "image": {
-          "src": "/assets/diagrams/coldroom.svg",
-          "caption": "Generic refrigeration loop. Shows the system type, not the plant."
-        }
-      }
-    ],
-    "keywords": "food cold storage freezer blast freezing refrigeration panel cold room"
+export const PASSPORTS_TAG = "passports";
+const REVALIDATE_SECONDS = 3600;
+const TBC = "To be confirmed";
+const COMPLETED = ["completed", "complete", "finished", "done", "handed over", "selesai"];
+export const DISCLOSURE_LABEL: Record<Passport["disclosure"], string> = {
+  L0: "L0 · Anonymised: capacity, sector and schedule only",
+  L1: "L1 · Sector and region only",
+  L2: "L2 · Client named, with permission or already public",
+};
+
+const DIAGRAM_CAPTIONS: Record<string, string> = {
+  chw: "Generic chilled-water loop. Shows the system type, not the site.",
+  cleanroom: "Generic pressure cascade. Shows the system type, not the plant.",
+  coldroom: "Generic refrigeration loop. Shows the system type, not the plant.",
+};
+
+// Last sheet contents read by this server, used if a later read fails
+let lastGood: Passport[] | null = null;
+
+export async function getPassports(): Promise<Passport[]> {
+  const url = process.env.PASSPORTS_CSV_URL;
+  if (!url) return rowsToPassports(parseCsv(await readFile(path.join(process.cwd(), "data", "passports.csv"), "utf8")));
+
+  // Cached and refreshed hourly, or sooner via /api/revalidate/. If the sheet can't be read,
+  // keep the last good copy; with none, throw so Next.js keeps serving the pages it already has.
+  try {
+    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS, tags: [PASSPORTS_TAG] } });
+    if (!res.ok) throw new Error(`Passport sheet returned ${res.status}`);
+    const passports = rowsToPassports(parseCsv(await res.text()));
+    // An empty or broken sheet (e.g. wrong tab published) must not wipe the library
+    if (passports.length === 0) throw new Error("Passport sheet has no approved rows");
+    lastGood = passports;
+    return passports;
+  } catch (err) {
+    if (lastGood) {
+      console.error("Passport sheet unavailable, serving last good copy:", err);
+      return lastGood;
+    }
+    throw err;
   }
-];
+}
+
+export async function getPassport(id: string): Promise<Passport | undefined> {
+  return (await getPassports()).find((p) => p.id.toLowerCase() === id.toLowerCase());
+}
+
+function rowsToPassports(rows: Record<string, string>[]): Passport[] {
+  const seen = new Set<string>();
+  const out: Passport[] = [];
+  for (const row of rows) {
+    const get = (col: string) => (row[col] ?? "").trim();
+    const id = get("Passport ID").replace(/^#/, "").toUpperCase();
+    const title = get("Title");
+    // The Website tab already filters on Approved; checking again here keeps drafts off the
+    // site even if the whole sheet is ever published by mistake.
+    if (!id || !title || !isTrue(get("Approved")) || seen.has(id)) continue;
+    if (!/^[A-Z0-9-]+$/.test(id)) continue; // IDs become URLs
+    if (!COMPLETED.includes(get("Status").toLowerCase())) continue; // finished projects only
+    seen.add(id);
+
+    // Passports belong to one of the four sectors; rows with any other sector are skipped
+    const sector = matchSector(get("Sector"));
+    if (!sector) continue;
+    const { slug, name } = sector;
+    const sectorText = get("Sector text");
+    const disclosure = (["L0", "L1", "L2"].includes(get("Disclosure").toUpperCase()) ? get("Disclosure").toUpperCase() : "L0") as Passport["disclosure"];
+
+    const figures: Figure[] = [];
+    for (const suffix of ["", " 2"]) {
+      const value = get(`Capacity value${suffix}`);
+      const label = get(`Capacity label${suffix}`);
+      if (value || label) figures.push({ value: value || null, unit: get(`Capacity unit${suffix}`) || undefined, label: label || undefined });
+    }
+    if (!figures.length) figures.push({ value: null, label: "Capacity" });
+
+    const duration = parseInt(get("Duration"), 10);
+    const completed = get("Completion date") || null;
+
+    const diagram = get("Diagram");
+    const image = diagram
+      ? {
+          src: /^(https?:)?\//.test(diagram) ? diagram : `/assets/diagrams/${diagram.replace(/\.svg$/, "")}.svg`,
+          caption: DIAGRAM_CAPTIONS[diagram] ?? "Generic diagram. Shows the system type, not the site.",
+        }
+      : undefined;
+
+    // Media & Confidentiality: a label / value table showing only what is published. The client
+    // is shown only on L2 passports; the sheet guide says to leave Client blank otherwise,
+    // because the published tab is public.
+    const client = disclosure === "L2" ? get("Client") || null : null;
+    const photos = splitList(get("Site photos")).filter((u) => /^(https?:)?\//.test(u));
+    const signOff = get("Sign-off item");
+    const info: InfoRow[] = [
+      { label: "Client", value: client },
+      { label: "Location", value: get("Location") || null },
+      { label: "Sign-off document", value: signOff ? [signOff, get("Sign-off status")].filter(Boolean).join(" · ") : null },
+      { label: "Disclosure level", value: DISCLOSURE_LABEL[disclosure] },
+    ].filter((r) => r.value);
+
+    out.push({
+      id,
+      title,
+      sector: slug,
+      sectorName: name,
+      summary: get("Summary") || get("Capacity text") || title,
+      disclosure,
+      completed,
+      sample: isTrue(get("Example")),
+      keywords: get("Keywords"),
+      fields: [
+        { label: "Sector", text: sectorText ? `${name} (${sectorText})` : name, tags: splitList(get("Sector tags")) },
+        { label: "System Capacity", text: get("Capacity text") || TBC, figures, tags: splitList(get("Capacity tags")) },
+        {
+          label: "Schedule",
+          text: get("Schedule text") || TBC,
+          bar: {
+            length: Number.isFinite(duration) && duration > 0 && duration <= 120 ? duration : null,
+            unit: get("Duration unit") || undefined,
+            start: get("Start label") || undefined,
+            end: [get("End label"), completed && `completed ${completed}`].filter(Boolean).join(", ") || undefined,
+            note: get("Schedule note") || undefined,
+          },
+        },
+        { label: "Media & Confidentiality", info, photos, image },
+      ],
+    });
+  }
+  return out;
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+const isTrue = (s: string) => ["true", "yes", "y", "1", "✓", "x"].includes(s.toLowerCase());
+const splitList = (s: string) => s.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+
+/** "Data Centre", "data centres", "Food" etc. map to the site's four sectors; anything else returns null. */
+function matchSector(input: string): { slug: string; name: string } | null {
+  const n = norm(input);
+  if (!n) return null;
+  const hit = SECTORS.find((s) => {
+    const k = norm(s.name);
+    return k.startsWith(n.slice(0, 6)) || n.startsWith(k.slice(0, 6)) || norm(s.slug) === n;
+  });
+  return hit ? { slug: hit.slug, name: hit.name } : null;
+}

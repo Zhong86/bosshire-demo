@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { IMG, SECTORS } from "@/lib/site";
+import { IMG, SECTORS, SITE_IS_DEMO } from "@/lib/site";
 
 const LINKS = [
   { href: "/services/", label: "Services" },
-  { href: "/projects/", label: "Project Passports" },
   { href: "/credentials/", label: "Credentials" },
   { href: "/about/", label: "About" },
   { href: "/contact/", label: "Contact" },
@@ -17,6 +16,9 @@ export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sectorsOpen, setSectorsOpen] = useState(false);
+  // As on the live site: transparent over the dark page header, white once scrolled or hovered
+  const [scrolled, setScrolled] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const sectorsRef = useRef<HTMLLIElement>(null);
 
   // Close menus on navigation, outside click and Escape
@@ -37,17 +39,34 @@ export default function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const solid = scrolled || hovered || menuOpen || sectorsOpen;
   const isCurrent = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
 
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="navbar">
+      <header
+        className={`navbar${solid ? " is-solid" : ""}`}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
         <nav className="nav-inner" aria-label="Main">
           <Link className="brand" href="/" aria-label="PT Green Cold home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="brand-logo" src={`${IMG}/logo/transparan.png`} alt="PT Green Cold" />
           </Link>
+          {SITE_IS_DEMO && (
+            <span className="demo-flag" title="Demo website: projects, page text and the chat assistant are sample content.">
+              <i className="fa fa-flask" aria-hidden="true" /> Demo
+            </span>
+          )}
           <button
             className="nav-toggle"
             type="button"
@@ -81,9 +100,6 @@ export default function Navbar() {
                       </Link>
                     </li>
                   ))}
-                  <li className="dropdown-foot">
-                    <Link href="/projects/">See all Project Passports <i className="fa fa-arrow-right" /></Link>
-                  </li>
                 </ul>
               </li>
               {LINKS.map((l) => (

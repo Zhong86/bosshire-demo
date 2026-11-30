@@ -1,20 +1,28 @@
-import type { Bar, Field, Figure } from "@/lib/passports";
+/* eslint-disable @next/next/no-img-element */
+import type { Bar, Field, Figure, InfoRow } from "@/lib/passports";
 
 /**
  * One Project Passport field. Every field uses the same layout; the visuals appear from
- * whichever optional keys the field has (figures, bar, checks, tags, image).
+ * whichever optional keys the field has (figures, bar, info, tags, photos, image).
  */
 export default function PassportField({ field, children }: { field: Field; children?: React.ReactNode }) {
   return (
     <section className="pp-field">
       <h2 className="pp-label">{field.label}</h2>
       <div className="pp-body">
-        <p className="pp-text">{field.text}</p>
+        {field.text && <p className="pp-text">{field.text}</p>}
         {field.figures?.length ? <Figures items={field.figures} /> : null}
         {field.bar && <BarView bar={field.bar} />}
-        {field.checks?.length ? <Checks items={field.checks} /> : null}
+        {field.info?.length ? <InfoTable rows={field.info} /> : null}
         {field.tags?.length ? (
           <ul className="f-tags">{field.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+        ) : null}
+        {field.photos?.length ? (
+          <div className="f-photos">
+            {field.photos.map((src) => (
+              <a key={src} href={src} target="_blank" rel="noopener noreferrer"><img src={src} alt="Site photo" loading="lazy" /></a>
+            ))}
+          </div>
         ) : null}
         {field.image && (
           <figure className="f-image">
@@ -75,19 +83,16 @@ function BarView({ bar }: { bar: Bar }) {
   );
 }
 
-function Checks({ items }: { items: [string, string][] }) {
+function InfoTable({ rows }: { rows: InfoRow[] }) {
   return (
-    <ul className="f-checks">
-      {items.map(([item, status]) => {
-        const [cls, text] = status === "yes" ? ["yes", "Shown"] : status === "no" ? ["no", "Not published"] : ["other", status];
-        return (
-          <li key={item} className={`is-${cls}`}>
-            <span className="f-check-item">{item}</span>
-            <span className="f-check-status">{text}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <dl className="f-info">
+      {rows.map((r) => (
+        <div key={r.label}>
+          <dt>{r.label}</dt>
+          <dd>{r.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

@@ -5,24 +5,24 @@ import PageHeader from "@/components/PageHeader";
 import PassportField from "@/components/PassportField";
 import { DisclosureTags } from "@/components/PassportFinder";
 import { CopyLink, PrintButton } from "@/components/VerifyActions";
-import { PASSPORTS, type Passport } from "@/lib/passports";
-import { DOMAIN, EMAIL, PHONE_DISPLAY, PHONE_TEL, SECTOR_NAME, UPDATED, WA } from "@/lib/site";
+import { getPassport, getPassports, type Passport } from "@/lib/passports";
+import { DOMAIN, EMAIL, PHONE_DISPLAY, PHONE_TEL, UPDATED, WA } from "@/lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
-const find = (id: string) => PASSPORTS.find((p) => p.id.toLowerCase() === id);
-const fieldText = (p: Passport) => p.fields.map((f) => f.text).join(". ");
+const fieldText = (p: Passport) => p.fields.map((f) => f.text).filter(Boolean).join(". ");
 
-export const dynamicParams = false;
+// New rows added to the sheet get their page on first visit, without a redeploy.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return PASSPORTS.map((p) => ({ id: p.id.toLowerCase() }));
+export async function generateStaticParams() {
+  return (await getPassports()).map((p) => ({ id: p.id.toLowerCase() }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = find((await params).id);
+  const p = await getPassport((await params).id);
   if (!p) return {};
-  const path = `/projects/${p.id.toLowerCase()}/`;
+  const path = `/credentials/${p.id.toLowerCase()}/`;
   return {
     title: `Project Passport #${p.id}: ${p.title}`,
     description: `${fieldText(p)}. Project Passport from PT Green Cold, MEP engineering contractor in Indonesia.`,
@@ -33,16 +33,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PassportPage({ params }: Props) {
-  const p = find((await params).id);
+  const { id } = await params;
+  const all = await getPassports();
+  const p = all.find((x) => x.id.toLowerCase() === id.toLowerCase());
   if (!p) notFound();
 
-  const path = `/projects/${p.id.toLowerCase()}/`;
+  const path = `/credentials/${p.id.toLowerCase()}/`;
   const url = DOMAIN + path;
   const entry = `Entry #${p.id}`;
   const related = (
-    PASSPORTS.filter((r) => r.sector === p.sector && r.id !== p.id).length
-      ? PASSPORTS.filter((r) => r.sector === p.sector && r.id !== p.id)
-      : PASSPORTS.filter((r) => r.id !== p.id && !r.sample)
+    all.filter((r) => r.sector === p.sector && r.id !== p.id).length
+      ? all.filter((r) => r.sector === p.sector && r.id !== p.id)
+      : all.filter((r) => r.id !== p.id && !r.sample)
   ).slice(0, 3);
   const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello Green Cold, I would like to verify Project Passport #${p.id} (${url}).`)}`;
   const ndaHref = `mailto:${EMAIL}?subject=${encodeURIComponent(`Pre-qualification request: Project Passport #${p.id}`)}`;
@@ -55,7 +57,7 @@ export default async function PassportPage({ params }: Props) {
         description: fieldText(p),
         url,
         identifier: p.id,
-        about: SECTOR_NAME[p.sector],
+        about: p.sectorName,
         creator: { "@type": "Organization", name: "PT Green Cold", url: DOMAIN },
         dateModified: UPDATED,
       };
@@ -64,9 +66,9 @@ export default async function PassportPage({ params }: Props) {
     <>
       <PageHeader
         title={p.title}
-        crumbs={[["Home", "/"], ["Project Passports", "/projects/"], [entry, path]]}
+        crumbs={[["Home", "/"], ["Credentials", "/credentials/"], [entry, path]]}
         label={`Project Passport — ${entry}`}
-        tags={<><span className="tag">{SECTOR_NAME[p.sector]}</span><DisclosureTags passport={p} /></>}
+        tags={<><span className="tag">{p.sectorName}</span><span className="tag"><i className="fa fa-check" /> Completed{p.completed ? ` ${p.completed}` : ""}</span><DisclosureTags passport={p} /></>}
       />
       <section className="section">
         <div className="container">
@@ -93,7 +95,7 @@ export default async function PassportPage({ params }: Props) {
                 <h2>Related passports</h2>
                 <div className="related">
                   {related.map((r) => (
-                    <Link key={r.id} href={`/projects/${r.id.toLowerCase()}/`}>
+                    <Link key={r.id} href={`/credentials/${r.id.toLowerCase()}/`}>
                       <span>{r.title}</span>
                       <span className="pid">#{r.id}</span>
                     </Link>
