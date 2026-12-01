@@ -32,11 +32,6 @@ const EXAMPLES: Field[] = [
     ],
   },
   { label: "tags", text: "Short labels.", tags: ["AHU", "HEPA", "BMS"] },
-  {
-    label: "image",
-    text: "Any picture or diagram file in /public, with a caption.",
-    image: { src: "/assets/diagrams/cleanroom.svg", caption: "Generic pressure cascade." },
-  },
 ];
 
 export default function FieldReference() {

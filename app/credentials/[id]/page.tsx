@@ -111,7 +111,6 @@ export default async function PassportPage({ params }: Props) {
               <a className="btn btn-green btn-block" href={ndaHref}><i className="fa fa-lock" /> Request redacted sign-off</a>
               <PrintButton />
               <a className="phone" href={`tel:${PHONE_TEL}`}><i className="fa fa-headphones" />{PHONE_DISPLAY}</a>
-              <p><Link href="/contact/#pre-qual">Get the full Pre-Qual Pack</Link> (NIB, TKDN, passport set).</p>
             </aside>
           </div>
         </div>

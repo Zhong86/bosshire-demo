@@ -23,7 +23,6 @@ export type Field = {
   info?: InfoRow[];
   photos?: string[];
   tags?: string[];
-  image?: { src: string; caption?: string };
 };
 /** One line of a label / value table. Rows without a value are left out. */
 export type InfoRow = { label: string; value: string | null };
@@ -50,11 +49,6 @@ export const DISCLOSURE_LABEL: Record<Passport["disclosure"], string> = {
   L2: "L2 · Client named, with permission or already public",
 };
 
-const DIAGRAM_CAPTIONS: Record<string, string> = {
-  chw: "Generic chilled-water loop. Shows the system type, not the site.",
-  cleanroom: "Generic pressure cascade. Shows the system type, not the plant.",
-  coldroom: "Generic refrigeration loop. Shows the system type, not the plant.",
-};
 
 // Last sheet contents read by this server, used if a later read fails
 let lastGood: Passport[] | null = null;
@@ -118,14 +112,6 @@ function rowsToPassports(rows: Record<string, string>[]): Passport[] {
     const duration = parseInt(get("Duration"), 10);
     const completed = get("Completion date") || null;
 
-    const diagram = get("Diagram");
-    const image = diagram
-      ? {
-          src: /^(https?:)?\//.test(diagram) ? diagram : `/assets/diagrams/${diagram.replace(/\.svg$/, "")}.svg`,
-          caption: DIAGRAM_CAPTIONS[diagram] ?? "Generic diagram. Shows the system type, not the site.",
-        }
-      : undefined;
-
     // Media & Confidentiality: a label / value table showing only what is published. The client
     // is shown only on L2 passports; the sheet guide says to leave Client blank otherwise,
     // because the published tab is public.
@@ -163,7 +149,7 @@ function rowsToPassports(rows: Record<string, string>[]): Passport[] {
             note: get("Schedule note") || undefined,
           },
         },
-        { label: "Media & Confidentiality", info, photos, image },
+        { label: "Media & Confidentiality", info, photos },
       ],
     });
   }

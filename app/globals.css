@@ -82,7 +82,7 @@ main { margin-top: calc(-1 * var(--nav-h)); }
   font: 700 11px var(--font); letter-spacing: .08em; text-transform: uppercase; cursor: help;
 }
 @media (max-width: 1199.98px) { .demo-flag { margin-left: 0; } }
-.nav-menu { display: flex; align-items: stretch; list-style: none; margin: 0 0 0 auto; padding: 0; }
+.nav-menu { display: flex; align-items: stretch; list-style: none; margin: 0 0 0 auto; padding: 0 22px 0 0; }
 .nav-menu > li { position: relative; display: flex; }
 .nav-link, .nav-trigger {
   position: relative; display: flex; align-items: center; gap: 6px;
@@ -461,8 +461,6 @@ main { padding-bottom: 32px; }
 .map-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .map-grid h3 { font-size: 1.25rem; }
 .map-grid iframe { width: 100%; height: 380px; border: 0; box-shadow: 0 4px 6px rgba(0,0,0,.1); }
-.prequal-card { gap: 12px; }
-.prequal-note { margin: 4px 0 0; font-size: .875rem; text-align: center; }
 
 /* ---------- Footer: same layout and sizes as the live site (6 / 4 / 2 columns, map band) ---------- */
 .footer {
@@ -540,11 +538,6 @@ main { padding-bottom: 32px; }
 /* tags */
 .f-tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .f-tags li { font-size: .8125rem; padding: 4px 10px; background: #ececf8; color: var(--accent); font-weight: 500; }
-
-/* image */
-.f-image { margin: 0; border: 1px solid var(--line); background: var(--bg-soft); padding: 12px; }
-.f-image img { width: 100%; height: auto; }
-.f-image figcaption { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
 
 @media (prefers-reduced-motion: reduce) { .f-bar-track i { animation: none; opacity: 1; } }
 

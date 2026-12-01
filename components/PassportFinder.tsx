@@ -83,7 +83,7 @@ export default function PassportFinder({ passports, filters }: { passports: Pass
       {shown.length === 0 && (
         <p className="empty">
           No passport matches that search. The full reference list is available under NDA:{" "}
-          <Link href="/contact/#pre-qual">request it here</Link>.
+          <Link href="/contact/">contact us</Link>.
         </p>
       )}
     </>

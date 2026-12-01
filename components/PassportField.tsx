@@ -3,7 +3,7 @@ import type { Bar, Field, Figure, InfoRow } from "@/lib/passports";
 
 /**
  * One Project Passport field. Every field uses the same layout; the visuals appear from
- * whichever optional keys the field has (figures, bar, info, tags, photos, image).
+ * whichever optional keys the field has (figures, bar, info, tags, photos).
  */
 export default function PassportField({ field, children }: { field: Field; children?: React.ReactNode }) {
   return (
@@ -24,13 +24,6 @@ export default function PassportField({ field, children }: { field: Field; child
             ))}
           </div>
         ) : null}
-        {field.image && (
-          <figure className="f-image">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={field.image.src} alt={field.image.caption ?? ""} loading="lazy" />
-            {field.image.caption && <figcaption>{field.image.caption}</figcaption>}
-          </figure>
-        )}
       </div>
       {children}
     </section>

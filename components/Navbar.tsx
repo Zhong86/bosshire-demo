@@ -110,9 +110,6 @@ export default function Navbar() {
                 </li>
               ))}
             </ul>
-            <Link className="nav-btn" href="/contact/#pre-qual">
-              Pre-Qual Pack <i className="fa fa-arrow-right" />
-            </Link>
           </div>
         </nav>
       </header>

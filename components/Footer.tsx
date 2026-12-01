@@ -36,7 +36,6 @@ export default function Footer() {
                 <li><Link href="/credentials/">Credentials</Link></li>
                 <li><Link href="/about/">About Us</Link></li>
                 <li><Link href="/contact/">Contact Us</Link></li>
-                <li><Link href="/contact/#pre-qual">Pre-Qual Pack</Link></li>
               </ul>
             </div>
           </div>

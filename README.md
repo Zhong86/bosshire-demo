@@ -30,8 +30,7 @@ the site goes live on a different domain.
 | Project Passports (add, edit, copy) | The Google Sheet, see **SHEET-SETUP.md**. Without a sheet connected: `data/passports.csv` |
 | How sheet rows become passport fields | `lib/passports.ts` |
 | Sectors, services, which systems each sector uses, contact details | `lib/site.ts` |
-| Passport field layout (figures, bar, checks, tags, image) | `components/PassportField.tsx` |
-| Diagrams and other images | `public/assets/` |
+| Passport field layout (figures, bar, info, tags, photos) | `components/PassportField.tsx` |
 | Styles | `app/globals.css` |
 
 Passports with `sample: true` are examples/templates: they show a warning banner, are set to

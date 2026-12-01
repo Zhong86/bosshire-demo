@@ -14,7 +14,7 @@ passport pages in the normal Green Cold design. Visitors never see the sheet.
    - **Sector** → dropdown `Data Centres, Pharmaceutical Manufacturing, Food Manufacturing,
      Electronics & Industrial`. Close variants ("Data Centre", "Food") are recognised; rows
      with any other sector are not published.
-   - **Disclosure** → dropdown `L0, L1, L2`. **Diagram** → dropdown `chw, cleanroom, coldroom`.
+   - **Disclosure** → dropdown `L0, L1, L2`.
 3. Share the sheet only with staff. Drafts stay private.
 
 ## 2. Add the published "Website" tab
@@ -22,11 +22,11 @@ passport pages in the normal Green Cold design. Visitors never see the sheet.
 1. Add a tab named **Website**. In cell **A1** paste:
 
    ```
-   =FILTER(Drafts!A:AF, (Drafts!AF:AF=TRUE) + (ROW(Drafts!AF:AF)=1))
+   =FILTER(Drafts!A:AE, (Drafts!AE:AE=TRUE) + (ROW(Drafts!AE:AE)=1))
    ```
 
-   It copies the header row and every row whose **Approved** box (column AF) is ticked. Columns
-   AG–AH (Approved by / Approved date) stay in Drafts only.
+   It copies the header row and every row whose **Approved** box (column AE) is ticked. Columns
+   AF–AG (Approved by / Approved date) stay in Drafts only.
 2. **File → Share → Publish to web** → choose the **Website** tab (not "Entire document") and
    **Comma-separated values (.csv)** → **Publish**. Copy the link.
 
@@ -89,7 +89,6 @@ editing before pressing the button.
 | Location | Location row | Region or city the client allows, e.g. `Greater Jakarta` |
 | Site photos | Photos under the Media & Confidentiality table | Comma-separated image links (photos the client has approved in writing) |
 | Sign-off item, Sign-off status | Sign-off document row | e.g. `Handover sign-off` / `Redacted copy on pre-qualification` |
-| Diagram | Generic diagram picture under the table | `chw`, `cleanroom`, `coldroom`, or a full image link |
 | Disclosure | Disclosure level row, and the L0 / L1 / L2 tag | |
 | Keywords | Search only | |
 | Example | Warning banner, hidden from search engines and sitemap | Tick for example/template rows |

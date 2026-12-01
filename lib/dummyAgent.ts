@@ -47,7 +47,7 @@ const RULES: Rule[] = [
   {
     match: /pre-?qual|tender|vendor list|consultant/i,
     reply:
-      "Consultants can request our **Pre-Qual Pack**: company registration, TKDN certificate and the Project Passport set.\n\n[Request the Pre-Qual Pack](/contact/#pre-qual)",
+      "For a tender or vendor list, our certificates and Project Passports are on the [Credentials page](/credentials/). For documents or references under NDA, [contact our team](/contact/).",
   },
   {
     match: /about|who are|company|founded|located|where|address|alamat/i,

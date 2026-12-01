@@ -1,15 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import { EMAIL, EMAIL_PIK, IMG, PHONE_DISPLAY, PHONE_TEL, WA } from "@/lib/site";
 
-// Content from green-cold.co.id/contact.html, plus the Pre-Qual Pack request the rest of the
-// site links to (#pre-qual). There is no form backend: requests go out by email or WhatsApp.
+// Content from green-cold.co.id/contact.html. There is no form backend: enquiries go out by
+// email or WhatsApp.
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Contact PT. Green Cold: WhatsApp, phone (0267) 845 9250, email, office in PIK Jakarta and factory in KIIC Karawang. Request the Pre-Qual Pack.",
+    "Contact PT. Green Cold: WhatsApp, phone (0267) 845 9250, email, office in PIK Jakarta and factory in KIIC Karawang.",
   alternates: { canonical: "/contact/" },
 };
 
@@ -35,18 +34,8 @@ const SOCIALS = [
   { href: "https://www.youtube.com/channel/UC6NhN4DoKuymRBCIN-MlRBg", icon: "fab fa-youtube", label: "YouTube" },
 ];
 
-const PREQUAL_ITEMS = [
-  "Company registration (NIB)",
-  "Sandwich Panel TKDN certificate and test report",
-  "Project Passport set for your sector",
-  "References under NDA, where clients allow it",
-];
 
 const waText = encodeURIComponent("Hello, I have a question about your services");
-const preQualSubject = encodeURIComponent("Pre-Qual Pack request");
-const preQualBody = encodeURIComponent(
-  "Hello Green Cold,\n\nPlease send your Pre-Qual Pack.\n\nCompany:\nProject / tender:\nSector:\nSystems needed:\nDeadline:\n\nThank you.",
-);
 
 export default function ContactPage() {
   return (
@@ -99,30 +88,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="section about-band" id="pre-qual">
-        <div className="container about-split">
-          <div>
-            <h6 className="eyebrow">For Consultants &amp; Tender Teams</h6>
-            <h2>Request the Pre-Qual Pack</h2>
-            <p>
-              Checking Green Cold for a vendor list or tender? Tell us the project and sector and we will send the documents
-              you need for pre-qualification.
-            </p>
-            <ul className="check-list">{PREQUAL_ITEMS.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-          <div className="contact-card prequal-card">
-            <a className="btn btn-green btn-lg btn-block" href={`mailto:${EMAIL}?subject=${preQualSubject}&body=${preQualBody}`}>
-              <i className="fa fa-envelope" /> Request by email
-            </a>
-            <a className="btn btn-wa btn-lg btn-block" href={`https://wa.me/${WA}?text=${encodeURIComponent("Hello Green Cold, please send your Pre-Qual Pack.")}`} target="_blank" rel="noopener noreferrer">
-              <i className="fab fa-whatsapp" /> Request on WhatsApp
-            </a>
-            <p className="prequal-note">
-              Want to check our work first? Browse our <Link href="/credentials/">credentials and Project Passports</Link>.
-            </p>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
