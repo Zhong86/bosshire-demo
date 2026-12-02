@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ChatWidget from "@/components/ChatWidget";
 import Footer from "@/components/Footer";
+import IntroTour from "@/components/IntroTour";
 import Navbar from "@/components/Navbar";
 import PrequalWidget from "@/components/PrequalWidget";
 import { DOMAIN, IMG } from "@/lib/site";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <PrequalWidget />
         <ChatWidget />
+        <IntroTour />
       </body>
     </html>
   );

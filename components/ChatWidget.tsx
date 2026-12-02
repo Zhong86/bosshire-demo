@@ -5,14 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getDummyReply, SUGGESTIONS, WELCOME } from "@/lib/dummyAgent";
 import { PANEL_EVENT } from "./PrequalWidget";
 
-// "center": first-visit modal in the middle of the page. "docked": reopened from the round
-// button, as a panel above it. "minimized": only the round button shows.
-type Mode = "hidden" | "center" | "docked" | "minimized";
+/** Dispatch this window event to open the chat (used by the first-visit intro). */
+export const OPEN_CHAT_EVENT = "gc:open-chat";
+
+// "docked": the chat panel above the round button. "minimized": only the round button shows.
+// The chat never opens by itself; the first-visit intro (IntroTour) points visitors to it.
+type Mode = "hidden" | "docked" | "minimized";
 type Message = { id: number; role: "user" | "assistant"; text: string };
 
-const SEEN_KEY = "gc-chat-seen";
 const HISTORY_KEY = "gc-chat-history";
-const OPEN_DELAY_MS = 1200;
 
 const store = {
   get(key: string, session = false) {
@@ -41,7 +42,7 @@ export default function ChatWidget() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nextId = useRef(1);
 
-  // First visit opens in the centre after a short pause; later visits start minimised.
+  // Start minimised, with any conversation from earlier in this browser tab restored
   useEffect(() => {
     const saved = store.get(HISTORY_KEY, true);
     if (saved) {
@@ -53,12 +54,10 @@ export default function ChatWidget() {
         /* ignore a corrupt history */
       }
     }
-    if (store.get(SEEN_KEY)) {
-      setMode("minimized");
-      return;
-    }
-    const t = setTimeout(() => setMode("center"), OPEN_DELAY_MS);
-    return () => clearTimeout(t);
+    setMode("minimized");
+    const onOpen = () => setMode("docked");
+    window.addEventListener(OPEN_CHAT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
   }, []);
 
   useEffect(() => {
@@ -69,7 +68,7 @@ export default function ChatWidget() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, typing]);
 
-  const open = mode === "center" || mode === "docked";
+  const open = mode === "docked";
 
   // Only one floating panel at a time: opening the chat closes the Pre-Qual Pack panel and vice versa
   useEffect(() => {
@@ -77,7 +76,7 @@ export default function ChatWidget() {
   }, [open]);
   useEffect(() => {
     const onOther = (e: Event) => {
-      if ((e as CustomEvent<string>).detail !== "chat") setMode((m) => (m === "center" || m === "docked" ? "minimized" : m));
+      if ((e as CustomEvent<string>).detail !== "chat") setMode((m) => (m === "docked" ? "minimized" : m));
     };
     window.addEventListener(PANEL_EVENT, onOther);
     return () => window.removeEventListener(PANEL_EVENT, onOther);
@@ -86,10 +85,7 @@ export default function ChatWidget() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  const minimize = useCallback(() => {
-    store.set(SEEN_KEY, "1");
-    setMode("minimized");
-  }, []);
+  const minimize = useCallback(() => setMode("minimized"), []);
 
   useEffect(() => {
     if (!open) return;
@@ -97,16 +93,6 @@ export default function ChatWidget() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open, minimize]);
-
-  // Lock page scroll behind the centred modal
-  useEffect(() => {
-    if (mode !== "center") return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [mode]);
 
   const send = (text: string) => {
     const clean = text.trim();
@@ -140,13 +126,11 @@ export default function ChatWidget() {
 
   return (
     <>
-      {mode === "center" && <div className="chat-backdrop" onClick={minimize} aria-hidden="true" />}
 
       {open && (
         <section
           className={`chat-window is-${mode}`}
           role="dialog"
-          aria-modal={mode === "center"}
           aria-labelledby="chat-title"
         >
           <header className="chat-head">

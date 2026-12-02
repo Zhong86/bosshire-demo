@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CERTIFICATES } from "@/lib/company";
 import { SECTORS } from "@/lib/site";
 
@@ -11,6 +11,8 @@ import { SECTORS } from "@/lib/site";
 
 type Status = "idle" | "working" | "done" | "error";
 export const PANEL_EVENT = "gc:panel-open";
+/** Dispatch this window event to start the pack download and open the panel (used by the intro). */
+export const OPEN_PREQUAL_EVENT = "gc:open-prequal";
 
 const ON_REQUEST = ["SBU and SKK certificates", "Audited financial statements", "HSE statistics", "Handover documents and references (NDA)"];
 
@@ -67,6 +69,15 @@ export default function PrequalWidget() {
     setOpen(true);
     if (pack.status !== "working") getPack(); // the one click: download starts straight away
   };
+
+  // Same as pressing the round button, when another component asks for it
+  const onButtonRef = useRef(onButton);
+  onButtonRef.current = onButton;
+  useEffect(() => {
+    const onOpen = () => onButtonRef.current();
+    window.addEventListener(OPEN_PREQUAL_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_PREQUAL_EVENT, onOpen);
+  }, []);
 
   const getSector = async (slug: string) => {
     setSectorStatus((s) => ({ ...s, [slug]: "working" }));
