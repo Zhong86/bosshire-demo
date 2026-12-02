@@ -632,6 +632,50 @@ main { padding-bottom: 32px; }
 }
 @media print { .chat-window, .chat-backdrop, .chat-fab { display: none !important; } }
 
+/* ---------- Pre-Qual Pack: round button beside the chat button, and its panel ---------- */
+.pq-fab {
+  position: fixed; right: 96px; bottom: 28px; z-index: 180; width: 52px; height: 52px; border-radius: 50%;
+  border: 0; background: var(--accent); color: #fff; font-size: 1.25rem; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(47, 49, 146, .35); display: grid; place-items: center; transition: transform .2s, background .2s;
+}
+.pq-fab:hover { transform: scale(1.06); background: var(--primary); }
+.pq-fab:hover .chat-fab-label, .pq-fab:focus-visible .chat-fab-label { opacity: 1; }
+.pq-fab .chat-fab-label { right: 64px; }
+.pq-panel {
+  position: fixed; z-index: 200; right: 24px; bottom: 96px; width: min(380px, calc(100vw - 32px)); max-height: min(600px, calc(100vh - 140px));
+  display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 16px; box-shadow: 0 24px 60px rgba(6, 3, 21, .3);
+  transform-origin: bottom right; animation: chat-rise .25s ease;
+}
+@media (max-width: 480px) { .pq-panel { right: 16px; bottom: 88px; } }
+.pq-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: var(--accent); color: #fff; }
+.pq-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 1.1rem; flex-shrink: 0; }
+.pq-head-text { flex: 1; min-width: 0; }
+.pq-head h2 { color: #fff; font-size: 1.05rem; margin: 0; }
+.pq-head-text span { font-size: .75rem; opacity: .9; }
+.pq-body { overflow-y: auto; padding: 18px; display: grid; gap: 18px; }
+.pq-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pq-items li { display: flex; align-items: center; gap: 10px; font-size: .9375rem; color: var(--dark); }
+.pq-items i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; flex-shrink: 0; background: var(--bg-soft); color: var(--muted); }
+.pq-items.is-done i { background: var(--primary); color: #fff; }
+.pq-items.is-error i { background: #fdecea; color: #c0392b; }
+.pq-file { margin: 0; font-size: .8125rem; color: var(--muted); overflow-wrap: anywhere; }
+.pq-file i { color: #c0392b; margin-right: 4px; }
+.pq-error { margin: 0; font-size: .875rem; color: #c0392b; }
+.pq-again { justify-self: start; border: 0; background: none; padding: 0; font: 600 .875rem var(--font); color: var(--primary); cursor: pointer; }
+.pq-again:hover { color: var(--accent); }
+.pq-sector, .pq-request { border-top: 1px solid var(--line); padding-top: 16px; }
+.pq-sector h3, .pq-request h3 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin: 0 0 10px; }
+.pq-sector h3 span { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.pq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pq-chips button { display: inline-flex; align-items: center; gap: 6px; font: 500 .8125rem var(--font); padding: 8px 12px; border-radius: 999px; border: 1px solid #cfe6d8; background: #fff; color: var(--primary); cursor: pointer; transition: .2s; }
+.pq-chips button:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pq-chips button.is-done { background: #e3f4ea; border-color: #bfe3cd; color: #02662b; }
+.pq-chips button small { font-size: .7rem; background: #fff; border-radius: 999px; padding: 0 6px; }
+.pq-chips button:disabled { cursor: progress; }
+.pq-request p { margin: 0 0 8px; font-size: .8125rem; color: var(--muted); line-height: 1.5; }
+.pq-request a { font-size: .875rem; font-weight: 600; }
+@media print { .pq-fab, .pq-panel { display: none !important; } }
+
 /* ---------- Print: a Passport prints as a one-page sheet ---------- */
 @media print {
   main { margin-top: 0; }

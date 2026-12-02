@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getDummyReply, SUGGESTIONS, WELCOME } from "@/lib/dummyAgent";
+import { PANEL_EVENT } from "./PrequalWidget";
 
 // "center": first-visit modal in the middle of the page. "docked": reopened from the round
 // button, as a panel above it. "minimized": only the round button shows.
@@ -69,6 +70,18 @@ export default function ChatWidget() {
   }, [messages, typing]);
 
   const open = mode === "center" || mode === "docked";
+
+  // Only one floating panel at a time: opening the chat closes the Pre-Qual Pack panel and vice versa
+  useEffect(() => {
+    if (open) window.dispatchEvent(new CustomEvent(PANEL_EVENT, { detail: "chat" }));
+  }, [open]);
+  useEffect(() => {
+    const onOther = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== "chat") setMode((m) => (m === "center" || m === "docked" ? "minimized" : m));
+    };
+    window.addEventListener(PANEL_EVENT, onOther);
+    return () => window.removeEventListener(PANEL_EVENT, onOther);
+  }, []);
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
