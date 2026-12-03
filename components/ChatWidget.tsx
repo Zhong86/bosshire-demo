@@ -8,6 +8,9 @@ import { PANEL_EVENT } from "./PrequalWidget";
 /** Dispatch this window event to open the chat (used by the first-visit intro). */
 export const OPEN_CHAT_EVENT = "gc:open-chat";
 
+// Greenie, the assistant's mascot (public/img/greenie.webp)
+const GREENIE = "/img/greenie.webp";
+
 // "docked": the chat panel above the round button. "minimized": only the round button shows.
 // The chat never opens by itself; the first-visit intro (IntroTour) points visitors to it.
 type Mode = "hidden" | "docked" | "minimized";
@@ -134,9 +137,10 @@ export default function ChatWidget() {
           aria-labelledby="chat-title"
         >
           <header className="chat-head">
-            <span className="chat-avatar"><i className="fa fa-snowflake" aria-hidden="true" /></span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="chat-avatar"><img src={GREENIE} alt="" aria-hidden="true" /></span>
             <div className="chat-head-text">
-              <h2 id="chat-title">Green Cold Assistant</h2>
+              <h2 id="chat-title">Greenie</h2>
             </div>
             <button className="chat-icon-btn" type="button" onClick={minimize} aria-label="Minimise chat">
               <i className="fa fa-minus" />
@@ -145,6 +149,8 @@ export default function ChatWidget() {
 
           <div className="chat-body" ref={listRef} aria-live="polite">
             <div className="chat-msg is-assistant">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="chat-msg-avatar" src={GREENIE} alt="" aria-hidden="true" />
               <div className="chat-bubble">{WELCOME}</div>
             </div>
             {messages.length === 0 && (
@@ -156,6 +162,8 @@ export default function ChatWidget() {
             )}
             {messages.map((m) => (
               <div key={m.id} className={`chat-msg is-${m.role}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {m.role === "assistant" && <img className="chat-msg-avatar" src={GREENIE} alt="" aria-hidden="true" />}
                 <div className="chat-bubble">
                   <RichText text={m.text} onNavigate={() => setMode("minimized")} />
                 </div>
@@ -163,7 +171,9 @@ export default function ChatWidget() {
             ))}
             {typing && (
               <div className="chat-msg is-assistant">
-                <div className="chat-bubble chat-typing" aria-label="Assistant is typing"><i /><i /><i /></div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="chat-msg-avatar" src={GREENIE} alt="" aria-hidden="true" />
+                <div className="chat-bubble chat-typing" aria-label="Greenie is typing"><i /><i /><i /></div>
               </div>
             )}
           </div>
@@ -203,7 +213,7 @@ export default function ChatWidget() {
       {mode === "minimized" && (
         <button className="chat-fab" type="button" onClick={() => setMode("docked")} aria-label="Open chat assistant">
           <i className="fa fa-comment-dots" aria-hidden="true" />
-          <span className="chat-fab-label">Ask us</span>
+          <span className="chat-fab-label">Ask Greenie</span>
         </button>
       )}
     </>

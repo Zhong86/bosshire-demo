@@ -71,7 +71,7 @@ export const SUGGESTIONS = [
 ];
 
 export const WELCOME =
-  "Hi, I'm the Green Cold assistant. I can point you to our services, sectors and Project Passports.";
+  "Hi, I'm Greenie, Green Cold's assistant. I can point you to our services, sectors and Project Passports.";
 
 export function getDummyReply(text: string): string {
   const rule = RULES.find((r) => r.match.test(text));

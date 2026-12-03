@@ -564,7 +564,10 @@ main { padding-bottom: 32px; }
 @keyframes chat-rise { from { opacity: 0; transform: translateY(12px) scale(.97); } }
 
 .chat-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: var(--primary); color: #fff; }
-.chat-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 1.1rem; flex-shrink: 0; }
+.chat-avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; flex-shrink: 0; overflow: hidden; }
+.chat-avatar img { width: 40px; height: 40px; object-fit: contain; }
+.chat-msg.is-assistant { align-items: flex-end; gap: 8px; }
+.chat-msg-avatar { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); object-fit: contain; padding: 2px; }
 .chat-head-text { flex: 1; min-width: 0; }
 .chat-head h2 { color: #fff; font-size: 1.05rem; margin: 0; }
 .chat-head-text span { display: flex; align-items: center; gap: 6px; font-size: .75rem; opacity: .9; }

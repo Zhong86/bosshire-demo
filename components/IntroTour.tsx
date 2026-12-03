@@ -88,8 +88,8 @@ export default function IntroTour() {
     {
       key: "chat",
       icon: "fa fa-comment-dots",
-      title: "AI assistant",
-      text: "Ask about our services, sectors and projects",
+      title: "Ask Greenie",
+      text: "Our AI assistant answers questions about services, sectors and projects",
       hl: "chat" as Highlight,
       run: () => window.dispatchEvent(new Event(OPEN_CHAT_EVENT)),
     },
